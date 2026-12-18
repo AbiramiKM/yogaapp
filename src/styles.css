@@ -7,15 +7,15 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-canvas: #f7f5ef;
-  --color-surface: #fffefa;
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #20372e;
   --color-muted: #58655d;
   --color-mark: #416a52;
   --color-mark-light: #dce6d9;
   --color-border: #c8d1c8;
   --color-primary: #285b45;
-  --login-glass: rgba(255, 254, 250, 0.6);
+  --login-glass: rgba(255, 255, 255, 0.6);
 }
 
 :root[data-theme="dark"] {
@@ -99,7 +99,7 @@ body {
   position: absolute;
   z-index: -1;
   inset: 0;
-  opacity: 1;
+  opacity: 0.9;
 }
 
 .login-screen .login-panel {
@@ -162,7 +162,7 @@ body {
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(228, 235, 222, 0.48), transparent 48%),
+    radial-gradient(ellipse at 50% 45%, rgba(239, 247, 239, 0.2), transparent 48%),
     var(--color-canvas);
 }
 

@@ -142,7 +142,7 @@ function LoginScreen({ onContinue }) {
           preset="swell"
           color="#A855F7"
           glintColor="#ffffff"
-          backgroundColor="transparent"
+          backgroundColor="#17241c"
           slatWidth={10}
           slatHeight={25}
           gap={3}
