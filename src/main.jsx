@@ -38,6 +38,7 @@ import {
 import './styles.css';
 import LightTunnel from './LightTunnel.jsx';
 import MicroSlats from './MicroSlats.jsx';
+import Galaxy from './Galaxy.jsx';
 
 const MOCK_SESSION_KEY = 'dayoga.mockLoggedIn';
 const MOCK_ONBOARDING_COMPLETE_KEY = 'dayoga.mockOnboardingComplete';
@@ -175,6 +176,7 @@ function LoginScreen({ onContinue }) {
 function OnboardingIntroduction({ onGetStarted }) {
   return (
     <main className="onboarding-intro">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -208,9 +210,34 @@ function OnboardingIntroduction({ onGetStarted }) {
   );
 }
 
+function OnboardingGalaxyBackground() {
+  const [lightMode, setLightMode] = useState(() => document.documentElement.dataset.theme !== 'dark');
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setLightMode(document.documentElement.dataset.theme !== 'dark');
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <Galaxy
+      density={1}
+      glowIntensity={0.3}
+      flareIntensity={1}
+      starSpeed={0.5}
+      mouseRepulsion
+      clickWarp
+      lightMode={lightMode}
+    />
+  );
+}
+
 function OnboardingAgeSelection({ selection, onSelect, onBack }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -282,6 +309,7 @@ const ADULT_AGE_RANGES = ['18–24', '25–34', '35–44', '45–54', '55–64',
 function OnboardingAdultAgeRange({ ageRange, onAgeRangeChange, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -344,6 +372,7 @@ function OnboardingMeasurements({ measurements, onMeasurementChange, onBack, onC
 
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -420,6 +449,7 @@ function OnboardingMeasurements({ measurements, onMeasurementChange, onBack, onC
 function OnboardingBmiResult({ bmi, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -453,6 +483,7 @@ function OnboardingBmiResult({ bmi, onBack, onContinue }) {
 function OnboardingPrimaryFitnessGoal({ selectedGoal, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -506,6 +537,7 @@ function OnboardingAdditionalGoals({ primaryGoal, selectedGoals, onToggle, onSki
 
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -551,6 +583,7 @@ function OnboardingAdditionalGoals({ primaryGoal, selectedGoals, onToggle, onSki
 function OnboardingWorkoutExperience({ selectedExperience, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -596,6 +629,7 @@ function OnboardingWorkoutExperience({ selectedExperience, onSelect, onBack, onC
 function OnboardingWorkoutPreference({ selectedPreference, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -641,6 +675,7 @@ function OnboardingWorkoutPreference({ selectedPreference, onSelect, onBack, onC
 function OnboardingWorkoutDuration({ selectedDuration, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -686,6 +721,7 @@ function OnboardingWorkoutDuration({ selectedDuration, onSelect, onBack, onConti
 function OnboardingWeeklyAvailability({ selectedAvailability, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -733,6 +769,7 @@ function OnboardingWeeklyAvailability({ selectedAvailability, onSelect, onBack, 
 function OnboardingEquipment({ selectedEquipment, onToggle, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -875,6 +912,7 @@ function OnboardingReview({
 
   return (
     <main className="age-selection-page">
+      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />

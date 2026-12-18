@@ -138,6 +138,33 @@ body {
   background: var(--login-glass);
 }
 
+:root[data-theme="dark"] .age-selection-card {
+  background: rgba(28, 41, 33, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+:root[data-theme="dark"] .brand-name,
+:root[data-theme="dark"] .onboarding-brand {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .mark-halo {
+  fill: #e9eee5;
+}
+
+:root[data-theme="dark"] .mark-leaf {
+  fill: #416a52;
+}
+
+:root[data-theme="dark"] .mark-leaf-right {
+  fill: #789174;
+}
+
+:root[data-theme="dark"] .mark-stem,
+:root[data-theme="dark"] .mark-ground {
+  stroke: #20372e;
+}
+
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select {
   background: var(--color-surface);
@@ -180,6 +207,27 @@ body {
 }
 
 .home-placeholder > :not(.home-light-tunnel) {
+  position: relative;
+  z-index: 1;
+}
+
+.onboarding-intro,
+.age-selection-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.onboarding-galaxy {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.onboarding-intro > :not(.onboarding-galaxy),
+.age-selection-page > :not(.onboarding-galaxy) {
   position: relative;
   z-index: 1;
 }
@@ -1261,6 +1309,11 @@ body {
   color: var(--color-muted);
   font-size: 14px;
   line-height: 1.6;
+}
+
+:root[data-theme="dark"] .bmi-explanation {
+  background: #ffffff;
+  color: #173f2d;
 }
 
 .bmi-card .age-continue-button {
