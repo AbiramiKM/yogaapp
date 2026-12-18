@@ -36,6 +36,8 @@ import {
   toggleEquipment,
 } from './utils/equipment.js';
 import './styles.css';
+import LightTunnel from './LightTunnel.jsx';
+import MicroSlats from './MicroSlats.jsx';
 
 const MOCK_SESSION_KEY = 'dayoga.mockLoggedIn';
 const MOCK_ONBOARDING_COMPLETE_KEY = 'dayoga.mockOnboardingComplete';
@@ -135,6 +137,25 @@ function SplashScreen() {
 function LoginScreen({ onContinue }) {
   return (
     <main className="login-screen">
+      <div className="login-micro-slats" aria-hidden="true">
+        <MicroSlats
+          preset="swell"
+          color="#A855F7"
+          glintColor="#ffffff"
+          backgroundColor="transparent"
+          slatWidth={10}
+          slatHeight={25}
+          gap={3}
+          roundness={0.75}
+          interactive
+          cursorStrength={1}
+          cursorSize={40}
+          swirl={0}
+          trail={1.4}
+          lean={0}
+          intro
+        />
+      </div>
       <section className="login-panel" aria-labelledby="login-heading">
         <BrandLockup />
         <div className="login-copy">
@@ -888,10 +909,53 @@ function OnboardingReview({
 function HomePlaceholder({ onLogout }) {
   return (
     <main className="home-placeholder">
+      <div className="home-light-tunnel" aria-hidden="true">
+        <LightTunnel
+          cableColor="#ffd2a8"
+          pulseColor="#ffb070"
+          cableCount={56}
+          pulseDensity={0.5}
+          flowDirection="inward"
+          mouseInteraction
+          clickSurge
+        />
+      </div>
       <BrandLockup />
       <h1>Home</h1>
       <button className="logout-button" type="button" onClick={onLogout}>Log out</button>
     </main>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('dayoga.theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem('dayoga.theme', theme);
+    } catch {
+      // Keep the selected theme for this session when storage is unavailable.
+    }
+  }, [theme]);
+
+  return (
+    <button
+      className="theme-toggle"
+      type="button"
+      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+      aria-pressed={theme === 'dark'}
+      onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
+    >
+      <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+      <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+    </button>
   );
 }
 
@@ -1162,4 +1226,9 @@ function App() {
   return <LoginScreen onContinue={handleMockGoogleSignIn} />;
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <>
+    <App />
+    <ThemeToggle />
+  </>,
+);
