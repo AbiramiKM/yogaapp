@@ -228,7 +228,8 @@ function OnboardingGalaxyBackground() {
       flareIntensity={1}
       starSpeed={0.5}
       mouseRepulsion
-      clickWarp
+      clickWarp={false}
+      intro={false}
       lightMode={lightMode}
     />
   );
@@ -1084,14 +1085,11 @@ function App() {
         const response = await fetch('/api/auth/google/me', { credentials: 'same-origin' });
         if (!response.ok) throw new Error('Not signed in');
         window.localStorage.setItem(MOCK_SESSION_KEY, 'true');
-        if (oauthResult === 'success') {
-          window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
-          window.history.replaceState({}, '', window.location.pathname);
-          setScreen('onboarding-intro');
-          return;
-        }
-        const onboardingComplete = window.localStorage.getItem(MOCK_ONBOARDING_COMPLETE_KEY) === 'true';
-        setScreen(onboardingComplete ? 'home' : 'onboarding-intro');
+        if (oauthResult === 'success') window.history.replaceState({}, '', window.location.pathname);
+        const profileResponse = await fetch('/api/onboarding', { credentials: 'same-origin' });
+        if (!profileResponse.ok) throw new Error('Could not load profile');
+        const { profile } = await profileResponse.json();
+        setScreen(profile ? 'home' : 'onboarding-intro');
       } catch {
         window.localStorage.removeItem(MOCK_SESSION_KEY);
         setScreen('login');
@@ -1269,14 +1267,39 @@ function App() {
         onEditWorkoutDuration={() => setScreen('onboarding-workout-duration')}
         onEditWeeklyAvailability={() => setScreen('onboarding-weekly-availability')}
         onEditEquipment={() => setScreen('onboarding-equipment')}
-        onComplete={() => {
+        onComplete={async () => {
           if (!canCompleteOnboarding(ageGroup, ageRange, measurements, primaryGoal, workoutExperience, workoutPreference, workoutDuration)) {
             setCompletionError('Please complete the required preferences before finishing.');
             return;
           }
           setCompletionError('');
-          window.localStorage.setItem(MOCK_ONBOARDING_COMPLETE_KEY, 'true');
-          setScreen('home');
+          const body = {
+            ageGroup,
+            ageRange: ageGroup === 'adult' ? ageRange : null,
+            heightCm: ageGroup === 'adult' ? Number(measurements.height) : null,
+            weightKg: ageGroup === 'adult' ? Number(measurements.weight) : null,
+            primaryGoal,
+            additionalGoals,
+            experience: workoutExperience,
+            preference: workoutPreference,
+            workoutDuration,
+            weeklyAvailability,
+            equipment,
+          };
+          try {
+            const response = await fetch('/api/onboarding', {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Could not save your profile.');
+            window.localStorage.setItem(MOCK_ONBOARDING_COMPLETE_KEY, 'true');
+            setScreen('home');
+          } catch (error) {
+            setCompletionError(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
+          }
         }}
         completionError={completionError}
       />
