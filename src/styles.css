@@ -232,6 +232,40 @@ body {
   z-index: 1;
 }
 
+/* One galaxy background shared by all onboarding pages (rendered once in App).
+   The shell paints the page colour; pages inside it are transparent so the
+   fixed galaxy shows between the colour and the page content. */
+.onboarding-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(228, 235, 222, 0.42), transparent 48%),
+    var(--color-canvas);
+}
+
+.onboarding-shell--intro {
+  background:
+    radial-gradient(ellipse at 75% 52%, rgba(228, 235, 222, 0.42), transparent 42%),
+    var(--color-canvas);
+}
+
+:root[data-theme="dark"] .onboarding-shell {
+  background: radial-gradient(ellipse at 50% 45%, rgba(64, 96, 72, 0.2), transparent 52%), var(--color-canvas);
+}
+
+.onboarding-galaxy--shared {
+  position: fixed;
+}
+
+.onboarding-shell > .onboarding-intro,
+.onboarding-shell > .age-selection-page,
+:root[data-theme="dark"] .onboarding-shell > .onboarding-intro,
+:root[data-theme="dark"] .onboarding-shell > .age-selection-page {
+  background: transparent;
+}
+
 .brand-lockup {
   display: grid;
   justify-items: center;
