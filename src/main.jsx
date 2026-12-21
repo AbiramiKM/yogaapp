@@ -176,7 +176,6 @@ function LoginScreen({ onContinue, error }) {
 function OnboardingIntroduction({ onGetStarted }) {
   return (
     <main className="onboarding-intro">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -210,8 +209,13 @@ function OnboardingIntroduction({ onGetStarted }) {
   );
 }
 
+// Phone-sized screens: the same star speed looks much faster on a small
+// portrait viewport, so the onboarding background moves slower there.
+const MOBILE_GALAXY_QUERY = '(max-width: 768px)';
+
 function OnboardingGalaxyBackground() {
   const [lightMode, setLightMode] = useState(() => document.documentElement.dataset.theme !== 'dark');
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_GALAXY_QUERY).matches);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
@@ -221,14 +225,27 @@ function OnboardingGalaxyBackground() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_GALAXY_QUERY);
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   return (
     <Galaxy
       density={1}
       glowIntensity={0.3}
       flareIntensity={1}
-      starSpeed={0.5}
+      starSpeed={isMobile ? 0.2 : 0.5}
+      rotationSpeed={isMobile ? 0.04 : 0.1}
+      // Phones: render at 1x pixel density with 3 star layers (instead of
+      // up to 2x and 4 layers) — roughly 5x less GPU work, avoids lag.
+      dpr={isMobile ? 1 : undefined}
+      layers={isMobile ? 3 : 4}
       mouseRepulsion
-      clickWarp
+      clickWarp={false}
+      intro={false}
       lightMode={lightMode}
     />
   );
@@ -237,7 +254,6 @@ function OnboardingGalaxyBackground() {
 function OnboardingAgeSelection({ selection, onSelect, onBack }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -309,7 +325,6 @@ const ADULT_AGE_RANGES = ['18–24', '25–34', '35–44', '45–54', '55–64',
 function OnboardingAdultAgeRange({ ageRange, onAgeRangeChange, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -372,7 +387,6 @@ function OnboardingMeasurements({ measurements, onMeasurementChange, onBack, onC
 
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -449,7 +463,6 @@ function OnboardingMeasurements({ measurements, onMeasurementChange, onBack, onC
 function OnboardingBmiResult({ bmi, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -483,7 +496,6 @@ function OnboardingBmiResult({ bmi, onBack, onContinue }) {
 function OnboardingPrimaryFitnessGoal({ selectedGoal, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -537,7 +549,6 @@ function OnboardingAdditionalGoals({ primaryGoal, selectedGoals, onToggle, onSki
 
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -583,7 +594,6 @@ function OnboardingAdditionalGoals({ primaryGoal, selectedGoals, onToggle, onSki
 function OnboardingWorkoutExperience({ selectedExperience, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -629,7 +639,6 @@ function OnboardingWorkoutExperience({ selectedExperience, onSelect, onBack, onC
 function OnboardingWorkoutPreference({ selectedPreference, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -675,7 +684,6 @@ function OnboardingWorkoutPreference({ selectedPreference, onSelect, onBack, onC
 function OnboardingWorkoutDuration({ selectedDuration, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -721,7 +729,6 @@ function OnboardingWorkoutDuration({ selectedDuration, onSelect, onBack, onConti
 function OnboardingWeeklyAvailability({ selectedAvailability, onSelect, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -769,7 +776,6 @@ function OnboardingWeeklyAvailability({ selectedAvailability, onSelect, onBack, 
 function OnboardingEquipment({ selectedEquipment, onToggle, onBack, onContinue }) {
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -912,7 +918,6 @@ function OnboardingReview({
 
   return (
     <main className="age-selection-page">
-      <div className="onboarding-galaxy" aria-hidden="true"><OnboardingGalaxyBackground /></div>
       <header className="onboarding-header age-selection-header">
         <div className="onboarding-brand" aria-label="daY²oga">
           <BrandMark />
@@ -1112,6 +1117,9 @@ function App() {
     setScreen('login');
   }
 
+  // Renders the current screen. Onboarding screens are wrapped below so a
+  // single galaxy background keeps running while only the page changes.
+  function renderScreen() {
   if (screen === 'splash') return <SplashScreen />;
   if (screen === 'home') return <HomePlaceholder onLogout={handleLogout} />;
   if (screen === 'onboarding-intro') return <OnboardingIntroduction onGetStarted={() => setScreen('onboarding-age')} />;
@@ -1283,6 +1291,16 @@ function App() {
     );
   }
   return <LoginScreen onContinue={handleGoogleSignIn} error={authError} />;
+  }
+
+  const page = renderScreen();
+  if (!screen.startsWith('onboarding-')) return page;
+  return (
+    <div className={`onboarding-shell${screen === 'onboarding-intro' ? ' onboarding-shell--intro' : ''}`}>
+      <div className="onboarding-galaxy onboarding-galaxy--shared" aria-hidden="true"><OnboardingGalaxyBackground /></div>
+      {page}
+    </div>
+  );
 }
 
 createRoot(document.getElementById('root')).render(
