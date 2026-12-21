@@ -135,7 +135,7 @@ function SplashScreen() {
   );
 }
 
-function LoginScreen({ onContinue }) {
+function LoginScreen({ onContinue, error }) {
   return (
     <main className="login-screen">
       <div className="login-micro-slats" aria-hidden="true">
@@ -167,7 +167,7 @@ function LoginScreen({ onContinue }) {
           <GoogleIcon />
           <span>Continue with Google</span>
         </button>
-        <p className="prototype-note">Google sign-in is simulated in this preview.</p>
+        {error && <p className="prototype-note" role="alert">{error}</p>}
       </section>
     </main>
   );
@@ -1067,25 +1067,46 @@ function App() {
       : []
   ));
   const [completionError, setCompletionError] = useState('');
+  const [authError, setAuthError] = useState('');
 
   useEffect(() => {
     if (initialPreview) return undefined;
-    const timeoutId = window.setTimeout(() => {
-      const hasSession = window.localStorage.getItem(MOCK_SESSION_KEY) === 'true';
-      const onboardingComplete = window.localStorage.getItem(MOCK_ONBOARDING_COMPLETE_KEY) === 'true';
-      setScreen(hasSession ? (onboardingComplete ? 'home' : 'onboarding-intro') : 'login');
+    const oauthResult = new URLSearchParams(window.location.search).get('oauth');
+    if (oauthResult === 'error') {
+      window.history.replaceState({}, '', window.location.pathname);
+      setAuthError('Google sign-in could not finish. Please try again.');
+      setScreen('login');
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const response = await fetch('/api/auth/google/me', { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Not signed in');
+        window.localStorage.setItem(MOCK_SESSION_KEY, 'true');
+        if (oauthResult === 'success') {
+          window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
+          window.history.replaceState({}, '', window.location.pathname);
+          setScreen('onboarding-intro');
+          return;
+        }
+        const onboardingComplete = window.localStorage.getItem(MOCK_ONBOARDING_COMPLETE_KEY) === 'true';
+        setScreen(onboardingComplete ? 'home' : 'onboarding-intro');
+      } catch {
+        window.localStorage.removeItem(MOCK_SESSION_KEY);
+        setScreen('login');
+      }
     }, SPLASH_DURATION_MS);
 
     return () => window.clearTimeout(timeoutId);
   }, [initialPreview]);
 
-  function handleMockGoogleSignIn() {
-    window.localStorage.setItem(MOCK_SESSION_KEY, 'true');
-    window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
-    setScreen('onboarding-intro');
+  function handleGoogleSignIn() {
+    window.location.assign('/api/auth/google/start');
   }
 
   function handleLogout() {
+    fetch('/api/auth/google/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     window.localStorage.removeItem(MOCK_SESSION_KEY);
     window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
     setScreen('login');
@@ -1261,7 +1282,7 @@ function App() {
       />
     );
   }
-  return <LoginScreen onContinue={handleMockGoogleSignIn} />;
+  return <LoginScreen onContinue={handleGoogleSignIn} error={authError} />;
 }
 
 createRoot(document.getElementById('root')).render(
