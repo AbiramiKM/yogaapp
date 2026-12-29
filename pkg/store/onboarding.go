@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -35,7 +36,19 @@ func SaveOnboarding(ctx context.Context, userID string, profile OnboardingProfil
 		bmi := math.Round((*profile.WeightKG/(heightM*heightM))*10) / 10
 		profile.BMI = &bmi
 	}
-	_, err = db.Exec(ctx, `INSERT INTO onboarding_profiles (
+	tx, err := db.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
+	if err != nil {
+		return OnboardingProfile{}, err
+	}
+	defer tx.Rollback(ctx)
+	// A minor's profile must not keep an earlier adult confirmation. Replacing
+	// the row clears it, and also works before migration 002 adds that column.
+	if profile.AgeGroup == "minor" {
+		if _, err := tx.Exec(ctx, `DELETE FROM onboarding_profiles WHERE user_id = $1::uuid`, userID); err != nil {
+			return OnboardingProfile{}, err
+		}
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO onboarding_profiles (
 		user_id, age_group, age_range, height_cm, weight_kg, bmi, primary_goal,
 		additional_goals, experience, preference, workout_duration, weekly_availability, equipment
 	) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
@@ -51,7 +64,33 @@ func SaveOnboarding(ctx context.Context, userID string, profile OnboardingProfil
 		profile.PrimaryGoal, profile.AdditionalGoals, profile.Experience, profile.Preference,
 		profile.WorkoutDuration, profile.WeeklyAvailability, profile.Equipment,
 	)
-	return profile, err
+	if err != nil {
+		return OnboardingProfile{}, err
+	}
+	return profile, tx.Commit(ctx)
+}
+
+// ConfirmAdult records the user's own statement that they are 18 or older. It
+// is not age verification. Repeating it keeps the first time.
+func ConfirmAdult(ctx context.Context, userID string) (time.Time, error) {
+	db, err := Pool(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
+	var confirmedAt time.Time
+	err = db.QueryRow(ctx, `UPDATE onboarding_profiles SET adult_confirmed_at = coalesce(adult_confirmed_at, now())
+		WHERE user_id = $1::uuid AND age_group = 'adult' RETURNING adult_confirmed_at`, userID).Scan(&confirmedAt)
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return confirmedAt.UTC(), err
+	}
+	var hasProfile bool
+	if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM onboarding_profiles WHERE user_id = $1::uuid)`, userID).Scan(&hasProfile); err != nil {
+		return time.Time{}, err
+	}
+	if !hasProfile {
+		return time.Time{}, ErrProfileRequired
+	}
+	return time.Time{}, ErrAdultsOnly
 }
 
 func GetOnboarding(ctx context.Context, userID string) (OnboardingProfile, error) {
