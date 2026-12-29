@@ -36,15 +36,20 @@ import {
   toggleEquipment,
 } from './utils/equipment.js';
 import './styles.css';
-import LightTunnel from './LightTunnel.jsx';
+import HomeDashboard from './HomeDashboard.jsx';
+import WorkoutDetail from './WorkoutDetail.jsx';
+import WorkoutExplore from './WorkoutExplore.jsx';
+import { getViewUrl, readView } from './workoutApi.js';
 import MicroSlats from './MicroSlats.jsx';
 import Galaxy from './Galaxy.jsx';
 
 const MOCK_SESSION_KEY = 'dayoga.mockLoggedIn';
 const MOCK_ONBOARDING_COMPLETE_KEY = 'dayoga.mockOnboardingComplete';
+const RETURN_VIEW_KEY = 'dayoga.returnView';
 const SPLASH_DURATION_MS = 1800;
 const PREVIEW_SCREEN = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('preview') : null;
 const PREVIEW_ROUTES = [
+  'home',
   'onboarding-intro',
   'onboarding-age',
   'onboarding-minor',
@@ -168,6 +173,25 @@ function LoginScreen({ onContinue, error }) {
           <span>Continue with Google</span>
         </button>
         {error && <p className="prototype-note" role="alert">{error}</p>}
+      </section>
+    </main>
+  );
+}
+
+// Shown when the user is signed in but their saved profile could not be loaded.
+function ProfileLoadError({ isRetrying, onRetry, onLogout }) {
+  return (
+    <main className="login-screen">
+      <section className="login-panel" aria-labelledby="load-error-heading">
+        <BrandLockup />
+        <div className="login-copy" role="alert">
+          <h1 id="load-error-heading">We couldn’t load your profile</h1>
+          <p>Something went wrong while loading it. Check your connection and try again.</p>
+        </div>
+        <button className="google-button" type="button" disabled={isRetrying} onClick={onRetry}>
+          {isRetrying ? 'Trying again…' : 'Try again'}
+        </button>
+        <button className="logout-button" type="button" disabled={isRetrying} onClick={onLogout} style={{ marginTop: 12 }}>Log out</button>
       </section>
     </main>
   );
@@ -949,27 +973,6 @@ function OnboardingReview({
   );
 }
 
-function HomePlaceholder({ onLogout }) {
-  return (
-    <main className="home-placeholder">
-      <div className="home-light-tunnel" aria-hidden="true">
-        <LightTunnel
-          cableColor="#ffd2a8"
-          pulseColor="#ffb070"
-          cableCount={56}
-          pulseDensity={0.5}
-          flowDirection="inward"
-          mouseInteraction
-          clickSurge
-        />
-      </div>
-      <BrandLockup />
-      <h1>Home</h1>
-      <button className="logout-button" type="button" onClick={onLogout}>Log out</button>
-    </main>
-  );
-}
-
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => {
     try {
@@ -1073,6 +1076,91 @@ function App() {
   ));
   const [completionError, setCompletionError] = useState('');
   const [authError, setAuthError] = useState('');
+  // Server data for the signed-in user: the session user and their saved profile.
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [isRetrying, setIsRetrying] = useState(false);
+  // What the 'home' screen shows; the URL is the source of truth.
+  const [view, setView] = useState(() => readView(window.location.search));
+
+  useEffect(() => {
+    const handlePopState = () => setView(readView(window.location.search));
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  function handleNavigate(nextView) {
+    const category = nextView.category ?? (profile?.preference === 'strength' ? 'strength' : 'yoga');
+    const url = getViewUrl({ ...nextView, category });
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.pushState({}, '', url);
+    setView(readView(window.location.search));
+    window.scrollTo(0, 0);
+  }
+
+  // The URL stays as it is, so the same view opens once the user is back.
+  function handleAccessProblem(code) {
+    if (code === 'profile_required') {
+      setProfile(null);
+      setScreen('onboarding-intro');
+    } else {
+      showLogin('Please sign in again to continue.');
+    }
+  }
+
+  function showLogin(message = '') {
+    window.localStorage.removeItem(MOCK_SESSION_KEY);
+    setUser(null);
+    setProfile(null);
+    setAuthError(message);
+    setScreen('login');
+  }
+
+  async function loadSession() {
+    let response;
+    let sessionUser;
+    try {
+      response = await fetch('/api/auth/google/me', { credentials: 'same-origin' });
+      if (response.ok) ({ user: sessionUser } = await response.json());
+    } catch {
+      // Handled below: without a user the session could not be checked.
+    }
+    if (!sessionUser) {
+      showLogin(response?.status === 401 ? '' : 'We could not check your sign-in. Please try again.');
+      return;
+    }
+
+    window.localStorage.setItem(MOCK_SESSION_KEY, 'true');
+    if (new URLSearchParams(window.location.search).get('oauth') === 'success') {
+      // Google always returns to the start page; go back to the requested view.
+      const returnView = readView(window.sessionStorage.getItem(RETURN_VIEW_KEY) ?? '');
+      window.sessionStorage.removeItem(RETURN_VIEW_KEY);
+      window.history.replaceState({}, '', getViewUrl(returnView));
+      setView(returnView);
+    }
+    setUser(sessionUser);
+
+    try {
+      const profileResponse = await fetch('/api/onboarding', { credentials: 'same-origin' });
+      if (profileResponse.status === 401) {
+        showLogin();
+        return;
+      }
+      if (!profileResponse.ok) throw new Error('Could not load profile');
+      const { profile: savedProfile } = await profileResponse.json();
+      // Only an explicit null means a new user; anything else is a failed load.
+      if (savedProfile === undefined) throw new Error('Unexpected profile response');
+      setProfile(savedProfile);
+      setScreen(savedProfile ? 'home' : 'onboarding-intro');
+    } catch {
+      setScreen('profile-error');
+    }
+  }
+
+  async function handleRetry() {
+    setIsRetrying(true);
+    await loadSession();
+    setIsRetrying(false);
+  }
 
   useEffect(() => {
     if (initialPreview) return undefined;
@@ -1084,26 +1172,13 @@ function App() {
       return undefined;
     }
 
-    const timeoutId = window.setTimeout(async () => {
-      try {
-        const response = await fetch('/api/auth/google/me', { credentials: 'same-origin' });
-        if (!response.ok) throw new Error('Not signed in');
-        window.localStorage.setItem(MOCK_SESSION_KEY, 'true');
-        if (oauthResult === 'success') window.history.replaceState({}, '', window.location.pathname);
-        const profileResponse = await fetch('/api/onboarding', { credentials: 'same-origin' });
-        if (!profileResponse.ok) throw new Error('Could not load profile');
-        const { profile } = await profileResponse.json();
-        setScreen(profile ? 'home' : 'onboarding-intro');
-      } catch {
-        window.localStorage.removeItem(MOCK_SESSION_KEY);
-        setScreen('login');
-      }
-    }, SPLASH_DURATION_MS);
+    const timeoutId = window.setTimeout(loadSession, SPLASH_DURATION_MS);
 
     return () => window.clearTimeout(timeoutId);
   }, [initialPreview]);
 
   function handleGoogleSignIn() {
+    if (view.name !== 'home') window.sessionStorage.setItem(RETURN_VIEW_KEY, window.location.search);
     window.location.assign('/api/auth/google/start');
   }
 
@@ -1111,6 +1186,11 @@ function App() {
     fetch('/api/auth/google/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     window.localStorage.removeItem(MOCK_SESSION_KEY);
     window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
+    window.sessionStorage.removeItem(RETURN_VIEW_KEY);
+    window.history.replaceState({}, '', '/');
+    setView({ name: 'home' });
+    setUser(null);
+    setProfile(null);
     setScreen('login');
   }
 
@@ -1118,7 +1198,28 @@ function App() {
   // single galaxy background keeps running while only the page changes.
   function renderScreen() {
   if (screen === 'splash') return <SplashScreen />;
-  if (screen === 'home') return <HomePlaceholder onLogout={handleLogout} />;
+  if (screen === 'home' && view.name === 'explore') {
+    return <WorkoutExplore brand={<BrandLockup />} category={view.category} onNavigate={handleNavigate} onAccessProblem={handleAccessProblem} />;
+  }
+  if (screen === 'home' && view.name === 'workout') {
+    return <WorkoutDetail brand={<BrandLockup />} id={view.id} onNavigate={handleNavigate} onAccessProblem={handleAccessProblem} />;
+  }
+  if (screen === 'home') {
+    return (
+      <HomeDashboard
+        brand={<BrandLockup />}
+        onLogout={handleLogout}
+        user={user}
+        onNavigate={handleNavigate}
+        preferences={{
+          workoutPreference: profile?.preference,
+          workoutDuration: profile?.workoutDuration,
+          weeklyAvailability: profile?.weeklyAvailability,
+        }}
+      />
+    );
+  }
+  if (screen === 'profile-error') return <ProfileLoadError isRetrying={isRetrying} onRetry={handleRetry} onLogout={handleLogout} />;
   if (screen === 'onboarding-intro') return <OnboardingIntroduction onGetStarted={() => setScreen('onboarding-age')} />;
   if (screen === 'onboarding-age') {
     return (
@@ -1303,6 +1404,7 @@ function App() {
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Could not save your profile.');
             window.localStorage.setItem(MOCK_ONBOARDING_COMPLETE_KEY, 'true');
+            setProfile(result.profile);
             setScreen('home');
           } catch (error) {
             setCompletionError(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
