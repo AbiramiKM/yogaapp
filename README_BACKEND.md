@@ -31,6 +31,19 @@ Migrations are applied in filename order and recorded in `schema_migrations`; re
 - `GET /api/workouts`: lists published workouts; `?category=yoga` or `?category=strength` filters them.
 - `GET /api/workouts/{id}`: returns one published workout with its exercises. `{id}` is the workout's UUID, not its slug. `vercel.json` rewrites this path to `api/workouts.go`.
 
-Workout routes need migration `002` and a signed-in adult who has confirmed their age.
+- `POST /api/workout-sessions`: starts a session, with `{ "workoutVersionId", "startRequestId" }`.
+- `GET /api/workout-sessions/active`: returns the in-progress or paused session, or `{ "session": null }`.
+- `GET /api/workout-sessions/{id}`: returns one of the user's sessions with its exercises.
+- `POST /api/workout-sessions/{id}/pause`
+- `POST /api/workout-sessions/{id}/resume`
+- `POST /api/workout-sessions/{id}/advance`: moves forward one exercise.
+- `POST /api/workout-sessions/{id}/complete`: finishes from the last exercise, including when it is skipped.
+- `POST /api/workout-sessions/{id}/abandon`
+
+The five actions take `{ "revision": n }`. Full contract: [docs/workout-sessions-api.md](docs/workout-sessions-api.md). `vercel.json` rewrites the longer paths to `api/workout-sessions.go`.
+
+Workout and session routes need migration `002` and a signed-in adult who has confirmed their age.
+
+Routes that change something (`PUT`/`POST`) accept only requests from the app's own origin, and JSON bodies must be sent as `application/json`. New ones must call `auth.SameOrigin` and, with a body, `auth.JSONBody`.
 
 The Vercel Go runtime is currently documented as Beta. See [Vercel’s Go runtime documentation](https://vercel.com/docs/functions/runtimes/go).

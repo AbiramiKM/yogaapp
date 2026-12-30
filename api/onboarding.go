@@ -48,6 +48,14 @@ func Onboarding(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"profile": profile})
 	case http.MethodPut:
+		if !auth.SameOrigin(r) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "request from another origin", "code": "cross_origin_request"})
+			return
+		}
+		if !auth.JSONBody(r) {
+			writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "send application/json", "code": "unsupported_media_type"})
+			return
+		}
 		r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 		decoder := json.NewDecoder(r.Body)
 		decoder.DisallowUnknownFields()
