@@ -1,5 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/workouts/:id", "destination": "/api/workouts?id=:id" }
+    { "source": "/api/workouts/:id", "destination": "/api/workouts?id=:id" },
+    { "source": "/api/workout-sessions/:id", "destination": "/api/workout-sessions?id=:id" },
+    { "source": "/api/workout-sessions/:id/:action", "destination": "/api/workout-sessions?id=:id&action=:action" }
   ]
 }

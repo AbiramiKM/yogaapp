@@ -34,6 +34,8 @@ type result struct {
 func (d *workoutDB) send(handler http.HandlerFunc, method, user, body string) result {
 	d.Helper()
 	request := httptest.NewRequest(method, "/", strings.NewReader(body))
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Sec-Fetch-Site", "same-origin")
 	if user != "" {
 		session, err := auth.CreateSession(auth.User{ID: user, Email: "user@example.test"})
 		if err != nil {

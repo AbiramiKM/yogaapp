@@ -21,9 +21,17 @@ func AdultConfirmation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
 		return
 	}
+	if !auth.SameOrigin(r) {
+		writeError(w, http.StatusForbidden, "cross_origin_request", "request from another origin")
+		return
+	}
 	user, err := auth.ReadSession(r)
 	if err != nil {
 		writeError(w, http.StatusUnauthorized, "authentication_required", "authentication required")
+		return
+	}
+	if !auth.JSONBody(r) {
+		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "send application/json")
 		return
 	}
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))

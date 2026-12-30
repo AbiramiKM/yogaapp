@@ -17,6 +17,13 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
 		return
 	}
+	// No body, so only the origin is checked.
+	if !auth.SameOrigin(r) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusForbidden)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "request from another origin", "code": "cross_origin_request"})
+		return
+	}
 	auth.ClearCookie(w, r, auth.SessionCookie)
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
