@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "chore/seed-and-content-notes": false }
+  },
   "rewrites": [
     { "source": "/api/workouts/:id", "destination": "/api/workouts?id=:id" },
     { "source": "/api/workout-sessions/:id", "destination": "/api/workout-sessions?id=:id" },

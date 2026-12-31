@@ -1,0 +1,51 @@
+{
+  "dataset": "development",
+  "needsQualifiedReview": true,
+  "category": "yoga",
+  "exercises": [
+    {
+      "slug": "dev-mountain-pose",
+      "name": "Mountain Pose (Tadasana)",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    },
+    {
+      "slug": "dev-childs-pose",
+      "name": "Child's Pose (Balasana)",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    },
+    {
+      "slug": "dev-cobra-pose",
+      "name": "Cobra Pose (Bhujangasana)",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    }
+  ],
+  "workouts": [
+    {
+      "slug": "dev-yoga-starter",
+      "title": "[Draft] Yoga starter",
+      "description": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users. Sets and timings are placeholders.",
+      "level": "beginner",
+      "plannedMinutes": 10,
+      "steps": [
+        {
+          "exercise": "dev-mountain-pose",
+          "durationSeconds": 30,
+          "sets": 1,
+          "restSeconds": 15
+        },
+        {
+          "exercise": "dev-childs-pose",
+          "durationSeconds": 30,
+          "sets": 1,
+          "restSeconds": 15
+        },
+        {
+          "exercise": "dev-cobra-pose",
+          "durationSeconds": 30,
+          "sets": 1,
+          "restSeconds": 15
+        }
+      ]
+    }
+  ]
+}

@@ -24,3 +24,6 @@ Thumbs.db
 .vscode/
 .idea/
 .vercel
+
+# Local reference footage; never commit (ownership unconfirmed)
+video/

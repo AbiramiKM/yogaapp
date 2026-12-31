@@ -1,0 +1,51 @@
+{
+  "dataset": "development",
+  "needsQualifiedReview": true,
+  "category": "strength",
+  "exercises": [
+    {
+      "slug": "dev-bodyweight-squat",
+      "name": "Bodyweight squat",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    },
+    {
+      "slug": "dev-wall-push-up",
+      "name": "Wall push-up",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    },
+    {
+      "slug": "dev-glute-bridge",
+      "name": "Glute bridge",
+      "purpose": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users."
+    }
+  ],
+  "workouts": [
+    {
+      "slug": "dev-strength-starter",
+      "title": "[Draft] Strength starter",
+      "description": "DEVELOPMENT DRAFT. Needs qualified human review. Not approved for users. Sets and timings are placeholders.",
+      "level": "beginner",
+      "plannedMinutes": 10,
+      "steps": [
+        {
+          "exercise": "dev-bodyweight-squat",
+          "repetitions": 5,
+          "sets": 1,
+          "restSeconds": 15
+        },
+        {
+          "exercise": "dev-wall-push-up",
+          "repetitions": 5,
+          "sets": 1,
+          "restSeconds": 15
+        },
+        {
+          "exercise": "dev-glute-bridge",
+          "repetitions": 5,
+          "sets": 1,
+          "restSeconds": 15
+        }
+      ]
+    }
+  ]
+}

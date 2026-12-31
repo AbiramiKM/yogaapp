@@ -47,3 +47,15 @@ Workout and session routes need migration `002` and a signed-in adult who has co
 Routes that change something (`PUT`/`POST`) accept only requests from the app's own origin, and JSON bodies must be sent as `application/json`. New ones must call `auth.SameOrigin` and, with a body, `auth.JSONBody`.
 
 The Vercel Go runtime is currently documented as Beta. See [Vercel’s Go runtime documentation](https://vercel.com/docs/functions/runtimes/go).
+
+## Development workout content
+
+Adds the drafts in `seed/` to a database on this machine. It refuses hosted databases.
+
+```sh
+DATABASE_URL='postgres://USER:PASSWORD@localhost:5432/day2oga_dev' go run ./cmd/seed
+```
+
+- Everything is an unreviewed draft, so users don't see it. Nothing is published and no video is referenced.
+- It only inserts. An existing slug is left unchanged, so editing a seed file does not update rows already loaded.
+- Sets and timings are placeholders. A qualified person must write and review the content before publication.
