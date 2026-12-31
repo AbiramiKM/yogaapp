@@ -21,8 +21,8 @@ export function ViewLink({ view, onNavigate, children, ...props }) {
   return <a href={getViewUrl(view)} onClick={handleClick} {...props}>{children}</a>;
 }
 
-/** Page frame shared by Explore and Workout Detail. */
-export function WorkoutPage({ brand, title, onNavigate, children }) {
+/** Page frame shared by Explore, Workout Detail and Profile. */
+export function WorkoutPage({ brand, title, current = 'explore', onNavigate, children }) {
   const [notice, showNotice] = useNotice();
   const headingRef = useRef(null);
 
@@ -40,7 +40,7 @@ export function WorkoutPage({ brand, title, onNavigate, children }) {
         </header>
         {children}
       </main>
-      <BottomNavigation current="explore" notice={notice} onNavigate={onNavigate} onUnavailable={showNotice} />
+      <BottomNavigation current={current} notice={notice} onNavigate={onNavigate} onUnavailable={showNotice} />
     </div>
   );
 }
