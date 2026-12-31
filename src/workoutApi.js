@@ -17,6 +17,7 @@ export function readView(search) {
   }
   if (view === 'workout') return { name: 'workout', id: params.get('id') ?? '' };
   if (view === 'profile') return { name: 'profile' };
+  if (view === 'session') return { name: 'session', id: params.get('id') ?? '' };
   return { name: 'home' };
 }
 
@@ -24,18 +25,21 @@ export function getViewUrl({ name, category = 'yoga', id = '' }) {
   if (name === 'explore') return `/?view=explore&category=${category}`;
   if (name === 'workout') return `/?view=workout&id=${encodeURIComponent(id)}`;
   if (name === 'profile') return '/?view=profile';
+  if (name === 'session') return `/?view=session&id=${encodeURIComponent(id)}`;
   return '/';
 }
 
 // code is the API's own error code, or 'network' / 'invalid_response'.
+// session is the current state, which some workout session refusals include.
 export class ApiError extends Error {
-  constructor(code) {
+  constructor(code, session) {
     super(code);
     this.code = code;
+    this.session = session;
   }
 }
 
-async function request(url, options) {
+export async function request(url, options) {
   let response;
   let body;
   try {
@@ -45,7 +49,7 @@ async function request(url, options) {
     throw new ApiError(response ? 'invalid_response' : 'network');
   }
   if (response.status === 401) throw new ApiError('authentication_required');
-  if (!response.ok) throw new ApiError(body?.code ?? 'invalid_response');
+  if (!response.ok) throw new ApiError(body?.code ?? 'invalid_response', body?.session);
   return body;
 }
 

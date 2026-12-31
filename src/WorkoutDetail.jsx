@@ -1,3 +1,4 @@
+import StartWorkout from './StartWorkout.jsx';
 import { EQUIPMENT_OPTIONS } from './utils/equipment.js';
 import { ViewLink, WorkoutFacts, WorkoutPage, WorkoutRequestState, getCategoryLabel } from './WorkoutExplore.jsx';
 import { fetchWorkout, useWorkoutRequest } from './workoutApi.js';
@@ -26,7 +27,7 @@ function Guidance({ title, children }) {
   );
 }
 
-function Exercise({ exercise }) {
+export function Exercise({ exercise }) {
   const heading = <h3><span className="wk-position">{exercise.position}.</span> {exercise.name}</h3>;
   if (exercise.status !== 'available') {
     return (
@@ -86,6 +87,7 @@ export default function WorkoutDetail({ brand, id, onNavigate, onAccessProblem }
         <p>{workout.description}</p>
         <WorkoutFacts workout={workout} />
         {!workout.canStart && <p className="wk-unavailable">Currently unavailable to start, because some of its content has been withdrawn.</p>}
+        {workout.canStart && <StartWorkout workoutVersionId={workout.workoutVersionId} onNavigate={onNavigate} onProblem={request.setProblem} />}
       </section>
       <section aria-labelledby="wk-exercises-title">
         <h2 id="wk-exercises-title">Exercises</h2>

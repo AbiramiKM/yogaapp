@@ -68,6 +68,15 @@ export function WorkoutRequestState({ request, loadingText, onNavigate }) {
       </section>
     );
   }
+  if (problem === 'session_not_found' || problem === 'invalid_session_id') {
+    return (
+      <section className="hd-card wk-message" role="alert">
+        <h2>Workout session not found</h2>
+        <p>We couldn’t find this workout among yours.</p>
+        <ViewLink className="hd-secondary-button" view={{ name: 'home' }} onNavigate={onNavigate}>Back to Home</ViewLink>
+      </section>
+    );
+  }
   return (
     <section className="hd-card wk-message" role="alert">
       <h2>Something went wrong</h2>

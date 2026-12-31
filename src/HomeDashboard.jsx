@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './HomeDashboard.css';
+import { fetchActiveSession } from './sessionApi.js';
 
 // PREVIEW-ONLY sample content. None of this is the user's own data or activity,
 // and the UI labels it as a sample. Replace it when real workouts exist.
@@ -64,8 +65,6 @@ const NAV_ITEMS = [
   { id: 'progress', label: 'Progress', notice: 'Progress is coming soon.', icon: 'M5 20v-6M12 20V5M19 20v-9' },
   { id: 'profile', label: 'Profile', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5' },
 ];
-
-const GUIDED_WORKOUT_NOTICE = 'Guided workouts aren’t available yet.';
 
 export function PoseIllustration({ pose }) {
   const { head, body, arms, skin } = POSES[pose];
@@ -139,7 +138,7 @@ function WelcomeHeader({ brand, user, today }) {
   );
 }
 
-function TodaysWorkoutCard({ category, duration, onStart }) {
+function TodaysWorkoutCard({ category, duration, onBrowse }) {
   const workout = PREVIEW_DATA.workouts[category];
   return (
     <section className={`hd-card hd-today hd-tint-${category}`} aria-labelledby="hd-today-title">
@@ -152,7 +151,7 @@ function TodaysWorkoutCard({ category, duration, onStart }) {
         <h3>{workout.title}</h3>
         <p className="hd-meta">{CATEGORY_LABELS[category]}, {duration} minutes</p>
         <p>{workout.description}</p>
-        <button className="hd-primary-button" type="button" onClick={onStart}>Start workout</button>
+        <button className="hd-primary-button" type="button" onClick={onBrowse}>Browse workouts</button>
       </div>
     </section>
   );
@@ -216,7 +215,7 @@ function ContinueWorkout({ workout, onContinue }) {
     <section className="hd-card hd-continue" aria-labelledby="hd-continue-title">
       <div>
         <h2 id="hd-continue-title">Continue workout</h2>
-        <p>{workout.title}, {workout.minutesLeft} min left</p>
+        <p>{workout.workout.title}, exercise {workout.currentPosition} of {workout.stepCount}{workout.status === 'paused' ? ', paused' : ''}</p>
       </div>
       <button className="hd-primary-button" type="button" onClick={onContinue}>Continue</button>
     </section>
@@ -289,12 +288,21 @@ export function BottomNavigation({ current, notice, onNavigate, onUnavailable })
  * unfinishedWorkout / completedWorkouts: nothing supplies these yet, so the
  * dashboard shows its first-time state.
  */
-export default function HomeDashboard({ brand, user = null, preferences = {}, onNavigate, unfinishedWorkout = null, completedWorkouts = [] }) {
+export default function HomeDashboard({ brand, user = null, preferences = {}, onNavigate, completedWorkouts = [] }) {
   const [notice, showNotice] = useNotice();
+  const [unfinishedWorkout, setUnfinishedWorkout] = useState(null);
   const today = new Date();
   const week = buildWeek(preferences, today);
   const duration = preferences.workoutDuration ?? PREVIEW_DATA.durationMinutes;
   const isPersonalized = Boolean(preferences.workoutPreference || preferences.workoutDuration || preferences.weeklyAvailability);
+
+  // Home stays usable without this card, so a failure here is not reported;
+  // signing in and eligibility are handled where workouts are opened.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchActiveSession(controller.signal).then(setUnfinishedWorkout, () => {});
+    return () => controller.abort();
+  }, []);
 
   // Onboarding review can be scrolled down when it hands over to this page.
   useEffect(() => {
@@ -305,10 +313,10 @@ export default function HomeDashboard({ brand, user = null, preferences = {}, on
     <div className="home-dashboard">
       <main className="hd-content">
         <WelcomeHeader brand={brand} user={user} today={today} />
-        <TodaysWorkoutCard category={week[0].category} duration={duration} onStart={() => showNotice(GUIDED_WORKOUT_NOTICE)} />
+        {unfinishedWorkout && <ContinueWorkout workout={unfinishedWorkout} onContinue={() => onNavigate({ name: 'session', id: unfinishedWorkout.id })} />}
+        <TodaysWorkoutCard category={week[0].category} duration={duration} onBrowse={() => onNavigate({ name: 'explore', category: week[0].category ?? undefined })} />
         <ExploreWorkoutCards onExplore={(category) => onNavigate({ name: 'explore', category })} />
         <WeeklyPlan week={week} duration={duration} isPersonalized={isPersonalized} hasAvailability={Boolean(preferences.weeklyAvailability)} />
-        {unfinishedWorkout && <ContinueWorkout workout={unfinishedWorkout} onContinue={() => showNotice(GUIDED_WORKOUT_NOTICE)} />}
         <WeeklyActivity completedWorkouts={completedWorkouts} />
       </main>
       <BottomNavigation current="home" notice={notice} onNavigate={onNavigate} onUnavailable={showNotice} />

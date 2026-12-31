@@ -38,6 +38,7 @@ import {
 import './styles.css';
 import HomeDashboard from './HomeDashboard.jsx';
 import WorkoutDetail from './WorkoutDetail.jsx';
+import WorkoutPlayer from './WorkoutPlayer.jsx';
 import Profile from './Profile.jsx';
 import WorkoutExplore from './WorkoutExplore.jsx';
 import { getViewUrl, readView } from './workoutApi.js';
@@ -1222,6 +1223,9 @@ function App() {
   }
   if (screen === 'home' && view.name === 'workout') {
     return <WorkoutDetail brand={<BrandLockup />} id={view.id} onNavigate={handleNavigate} onAccessProblem={handleAccessProblem} />;
+  }
+  if (screen === 'home' && view.name === 'session') {
+    return <WorkoutPlayer key={view.id} brand={<BrandLockup />} id={view.id} onNavigate={handleNavigate} onAccessProblem={handleAccessProblem} />;
   }
   if (screen === 'home' && view.name === 'profile') {
     return <Profile brand={<BrandLockup />} user={user} onNavigate={handleNavigate} onLogout={handleLogout} isLoggingOut={isLoggingOut} logoutError={logoutError} />;
