@@ -250,3 +250,101 @@
     max-width: 68ch;
   }
 }
+
+/* Player */
+.wk-controls {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.wk-confirm {
+  display: grid;
+  gap: 10px;
+}
+
+.home-dashboard .wk-progress {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Player controls stay above the bottom navigation while the guidance scrolls.
+   Sticky, not fixed: at the end of the page they sit below the last line. */
+.wk-player-controls {
+  position: sticky;
+  z-index: 10;
+  bottom: calc(var(--hd-nav-height) + 1px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: auto;
+  max-height: calc(100vh - var(--hd-nav-height) - 96px);
+  max-height: calc(100dvh - var(--hd-nav-height) - 96px);
+  margin: 0 -16px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  border-top: 1px solid var(--hd-border);
+  background: var(--hd-canvas);
+}
+
+.wk-player-controls > .wk-primary,
+.wk-player-controls > .wk-wide,
+.wk-player-controls > .wk-error,
+.wk-player-controls > .wk-confirm {
+  grid-column: 1 / -1;
+}
+
+/* Paused: Resume and Stop are the only two, so Stop takes the full width. */
+.wk-player-controls > .wk-primary + .hd-secondary-button:last-child {
+  grid-column: 1 / -1;
+}
+
+/* While asking about stopping, the other two share a row to keep the bar low. */
+.wk-player-controls:has(.wk-confirm) > .wk-primary:has(+ .hd-secondary-button),
+.wk-player-controls:has(.wk-confirm) > .wk-primary + .hd-secondary-button {
+  grid-column: auto;
+}
+
+.wk-player-controls button {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.wk-player-controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wk-player-controls .wk-confirm {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wk-player-controls .wk-confirm p {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+
+/* Keeps anything scrolled into view clear of the bar. */
+html:has(.wk-player-controls) {
+  scroll-padding-bottom: 220px;
+}
+
+/* The navigation's notice would otherwise cover the bar. */
+.home-dashboard:has(.wk-player-controls) .hd-notice {
+  top: 72px;
+  bottom: auto;
+}
+
+/* Little height, as in landscape: one row, so guidance stays readable. */
+@media (max-height: 480px) {
+  .wk-player-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .wk-player-controls > .wk-primary,
+  .wk-player-controls > .wk-primary + .hd-secondary-button:last-child {
+    grid-column: auto;
+  }
+}
