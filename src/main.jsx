@@ -38,8 +38,10 @@ import {
 import './styles.css';
 import HomeDashboard from './HomeDashboard.jsx';
 import WorkoutDetail from './WorkoutDetail.jsx';
+import Profile from './Profile.jsx';
 import WorkoutExplore from './WorkoutExplore.jsx';
 import { getViewUrl, readView } from './workoutApi.js';
+import { createLogout } from './logout.js';
 import MicroSlats from './MicroSlats.jsx';
 import Galaxy from './Galaxy.jsx';
 
@@ -179,7 +181,7 @@ function LoginScreen({ onContinue, error }) {
 }
 
 // Shown when the user is signed in but their saved profile could not be loaded.
-function ProfileLoadError({ isRetrying, onRetry, onLogout }) {
+function ProfileLoadError({ isRetrying, onRetry, onLogout, isLoggingOut, logoutError }) {
   return (
     <main className="login-screen">
       <section className="login-panel" aria-labelledby="load-error-heading">
@@ -188,10 +190,13 @@ function ProfileLoadError({ isRetrying, onRetry, onLogout }) {
           <h1 id="load-error-heading">We couldn’t load your profile</h1>
           <p>Something went wrong while loading it. Check your connection and try again.</p>
         </div>
-        <button className="google-button" type="button" disabled={isRetrying} onClick={onRetry}>
+        <button className="google-button" type="button" disabled={isRetrying || isLoggingOut} onClick={onRetry}>
           {isRetrying ? 'Trying again…' : 'Try again'}
         </button>
-        <button className="logout-button" type="button" disabled={isRetrying} onClick={onLogout} style={{ marginTop: 12 }}>Log out</button>
+        <button className="logout-button" type="button" disabled={isRetrying || isLoggingOut} onClick={onLogout} style={{ marginTop: 12 }}>
+          {isLoggingOut ? 'Logging out…' : 'Log out'}
+        </button>
+        {logoutError && <p className="prototype-note" role="alert">{logoutError}</p>}
       </section>
     </main>
   );
@@ -1080,16 +1085,22 @@ function App() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [isRetrying, setIsRetrying] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   // What the 'home' screen shows; the URL is the source of truth.
   const [view, setView] = useState(() => readView(window.location.search));
 
   useEffect(() => {
-    const handlePopState = () => setView(readView(window.location.search));
+    const handlePopState = () => {
+      setLogoutError('');
+      setView(readView(window.location.search));
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   function handleNavigate(nextView) {
+    setLogoutError('');
     const category = nextView.category ?? (profile?.preference === 'strength' ? 'strength' : 'yoga');
     const url = getViewUrl({ ...nextView, category });
     if (url !== `${window.location.pathname}${window.location.search}`) window.history.pushState({}, '', url);
@@ -1182,8 +1193,8 @@ function App() {
     window.location.assign('/api/auth/google/start');
   }
 
-  function handleLogout() {
-    fetch('/api/auth/google/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  // Runs only once the server has confirmed the logout.
+  function finishLogout() {
     window.localStorage.removeItem(MOCK_SESSION_KEY);
     window.localStorage.removeItem(MOCK_ONBOARDING_COMPLETE_KEY);
     window.sessionStorage.removeItem(RETURN_VIEW_KEY);
@@ -1193,6 +1204,14 @@ function App() {
     setProfile(null);
     setScreen('login');
   }
+
+  // Created once so that it remembers a request in flight. finishLogout only
+  // uses state setters, so keeping the first one is safe.
+  const [handleLogout] = useState(() => createLogout({
+    onPending: setIsLoggingOut,
+    onError: setLogoutError,
+    onSuccess: finishLogout,
+  }));
 
   // Renders the current screen. Onboarding screens are wrapped below so a
   // single galaxy background keeps running while only the page changes.
@@ -1204,11 +1223,13 @@ function App() {
   if (screen === 'home' && view.name === 'workout') {
     return <WorkoutDetail brand={<BrandLockup />} id={view.id} onNavigate={handleNavigate} onAccessProblem={handleAccessProblem} />;
   }
+  if (screen === 'home' && view.name === 'profile') {
+    return <Profile brand={<BrandLockup />} user={user} onNavigate={handleNavigate} onLogout={handleLogout} isLoggingOut={isLoggingOut} logoutError={logoutError} />;
+  }
   if (screen === 'home') {
     return (
       <HomeDashboard
         brand={<BrandLockup />}
-        onLogout={handleLogout}
         user={user}
         onNavigate={handleNavigate}
         preferences={{
@@ -1219,7 +1240,7 @@ function App() {
       />
     );
   }
-  if (screen === 'profile-error') return <ProfileLoadError isRetrying={isRetrying} onRetry={handleRetry} onLogout={handleLogout} />;
+  if (screen === 'profile-error') return <ProfileLoadError isRetrying={isRetrying} onRetry={handleRetry} onLogout={handleLogout} isLoggingOut={isLoggingOut} logoutError={logoutError} />;
   if (screen === 'onboarding-intro') return <OnboardingIntroduction onGetStarted={() => setScreen('onboarding-age')} />;
   if (screen === 'onboarding-age') {
     return (

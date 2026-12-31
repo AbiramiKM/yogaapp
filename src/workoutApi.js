@@ -16,12 +16,14 @@ export function readView(search) {
     return { name: 'explore', category: params.get('category') === 'strength' ? 'strength' : 'yoga' };
   }
   if (view === 'workout') return { name: 'workout', id: params.get('id') ?? '' };
+  if (view === 'profile') return { name: 'profile' };
   return { name: 'home' };
 }
 
 export function getViewUrl({ name, category = 'yoga', id = '' }) {
   if (name === 'explore') return `/?view=explore&category=${category}`;
   if (name === 'workout') return `/?view=workout&id=${encodeURIComponent(id)}`;
+  if (name === 'profile') return '/?view=profile';
   return '/';
 }
 

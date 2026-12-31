@@ -62,7 +62,7 @@ const NAV_ITEMS = [
   { id: 'explore', label: 'Explore', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
   { id: 'plans', label: 'Plans', notice: 'Plans are coming soon.', icon: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4' },
   { id: 'progress', label: 'Progress', notice: 'Progress is coming soon.', icon: 'M5 20v-6M12 20V5M19 20v-9' },
-  { id: 'profile', label: 'Profile', notice: 'Profile settings, including logout, aren’t available yet.', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5' },
+  { id: 'profile', label: 'Profile', icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5' },
 ];
 
 const GUIDED_WORKOUT_NOTICE = 'Guided workouts aren’t available yet.';
